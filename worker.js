@@ -5,7 +5,7 @@ const uid = () => crypto.randomUUID();
 const enc = new TextEncoder();
 const hex = b => [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 async function sha(s){return hex(await crypto.subtle.digest('SHA-256',enc.encode(s)))}
-async function passHash(password,salt){const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:120000,hash:'SHA-256'},key,256))}
+async function passHash(password,salt){const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:100000,hash:'SHA-256'},key,256))}
 function equal(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let v=0;for(let i=0;i<a.length;i++)v|=a.charCodeAt(i)^b.charCodeAt(i);return v===0}
 function cookie(req){const m=(req.headers.get('Cookie')||'').match(/(?:^|;\s*)cc_session=([^;]+)/);return m?decodeURIComponent(m[1]):''}
 function setCookie(token){return 'cc_session='+encodeURIComponent(token)+'; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=604800'}
@@ -39,4 +39,4 @@ match=p.match(/^\/api\/admin\/comments\/([a-f0-9-]+)\/remove$/);if(m==='POST'&&m
 if(m==='GET'&&p==='/api/admin/reports'){const r=await env.DB.prepare("SELECT r.id,r.reason,r.created_at,r.comment_id,r.post_id,u.username AS reporter,COALESCE(p.title,'Comment report') AS target_title FROM reports r JOIN users u ON u.id=r.reporter_id LEFT JOIN posts p ON p.id=r.post_id WHERE r.status='open' ORDER BY r.created_at DESC").all();return json({reports:r.results||[]})}
 match=p.match(/^\/api\/admin\/reports\/([a-f0-9-]+)\/resolve$/);if(m==='POST'&&match){await env.DB.prepare("UPDATE reports SET status='resolved' WHERE id=?").bind(match[1]).run();return json({ok:true})}
 return bad('Not found.',404)}
-export default {async fetch(request,env){try{return await route(request,env)}catch(e){const message=String(e&&e.message||'Unknown server error').replace(/[\\r\\n]+/g,' ').slice(0,180);console.error('The Classroom request failed:',e&&e.stack||e);return json({error:'Server error: '+message},500)}}};
+export default {async fetch(request,env){try{return await route(request,env)}catch(e){const message=String(e&&e.message||'Unknown server error').replace(/[\\r\\n]+/g,' ').slice(0,180);console.error('The Classroom request failed:',e&&e.stack||e);return json({error:'Server error. Please try again.'},500)}}};
