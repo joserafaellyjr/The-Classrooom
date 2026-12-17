@@ -91,4 +91,4 @@ const errorName=String(e&&e.name||'Error').slice(0,80);
 const errorMessage=String(e&&e.message||'Unknown server error').replace(/[\r\n]+/g,' ').slice(0,240);
 console.error('The Classroom request failed',{requestId,method:request.method,path,errorName,errorMessage});
 return corsResponse(request,json({error:'Server error. Reference: '+requestId,request_id:requestId},500))
-}};
+}}};
